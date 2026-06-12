@@ -41,14 +41,14 @@
             <div id="view-parent" class="space-y-6 block">
                 <div class="bg-rose-50 border border-rose-100 p-4 rounded-xl text-sm text-rose-800 flex gap-3">
                     <i data-lucide="info" class="w-5 h-5 flex-shrink-0 mt-0.5 text-rose-600"></i>
-                    <p>Phụ huynh vui lòng nhập tên của con để xem chi tiết học phí. (Ví dụ: Nhật An, Huy Hoàng)</p>
+                    <p>Phụ huynh có thể nhập <b>Tên</b> hoặc <b>Tên đệm + Tên</b> của con để tra cứu. (Ví dụ: <i>An</i> hoặc <i>Nhật An</i>)</p>
                 </div>
 
                 <form id="search-form" class="relative">
                     <input 
                         type="text" 
                         id="search-input"
-                        placeholder="Nhập tên học sinh..."
+                        placeholder="Nhập tên hoặc đệm + tên con..."
                         class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition shadow-sm text-lg"
                     />
                     <i data-lucide="search" class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-6 h-6"></i>
@@ -259,9 +259,14 @@
             if (!searchTerm.trim()) return;
 
             const normalizedSearch = removeVietnameseTones(searchTerm);
+            
             searchResults = currentData.filter(student => {
-                const studentName = student["Tên Học Sinh"] || "";
-                return removeVietnameseTones(studentName).includes(normalizedSearch);
+                const fullName = student["Tên Học Sinh"] || "";
+                const normalizedFullName = removeVietnameseTones(fullName);
+                
+                // Khớp chính xác toàn bộ tên, hoặc khớp chính xác phần cuối cùng của tên (Tên đệm + Tên)
+                // Ví dụ tìm "An" hoặc "Nhật An" sẽ khớp "Lê Nhật An" nhưng không khớp "Minh Anh"
+                return normalizedFullName === normalizedSearch || normalizedFullName.endsWith(" " + normalizedSearch);
             });
 
             renderSearchResults(searchTerm);
@@ -278,8 +283,8 @@
                 container.innerHTML = `
                     <div class="text-center py-8 text-gray-500">
                         <i data-lucide="user-x" class="w-12 h-12 mx-auto text-gray-300 mb-3"></i>
-                        <p>Không tìm thấy học sinh nào khớp với "${term}".</p>
-                        <p class="text-sm mt-1">Vui lòng kiểm tra lại chính tả!</p>
+                        <p>Không tìm thấy học sinh nào có TÊN là "${term}".</p>
+                        <p class="text-sm mt-1">Vui lòng chỉ nhập TÊN (Ví dụ con tên "NHẬT AN" thì chỉ nhập "AN").</p>
                     </div>
                 `;
             } else {
